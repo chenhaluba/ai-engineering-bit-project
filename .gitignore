@@ -1,0 +1,11 @@
+.env
+.venv/
+.secrets/
+.runtime.json
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+models/
+ontop/jdbc/*.jar
+var/

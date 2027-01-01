@@ -1,0 +1,54 @@
+[
+ {
+  "question": "מה כוללת חבילת DOC10?",
+  "expected": "CAT-P02-2026.09.1"
+ },
+ {
+  "question": "כמה עולה כל טיפול נציג בתשלום לפי שימוש?",
+  "expected": "CAT-P03-2026.09.1"
+ },
+ {
+  "question": "מהו משך הנעילה של DP007?",
+  "expected": "DOC-DP007-2026.12.1"
+ },
+ {
+  "question": "מה הריבית השנתית של DP090?",
+  "expected": "DOC-DP090-2026.12.1"
+ },
+ {
+  "question": "מהו שיעור העמלה של מקבל העברה?",
+  "expected": "POLICY-BIT-P2P-2026.12.26"
+ },
+ {
+  "question": "מה קורה אחרי שלקוח דוחה הצעה?",
+  "expected": "POLICY-RETENTION-2026.12.1"
+ },
+ {
+  "question": "איך מחשבים ריבית פשוטה על פיקדון?",
+  "expected": "DEPOSIT-POLICY-2026.12.1"
+ },
+ {
+  "question": "מתי מתחדשת מכסת האישורים בחבילה?",
+  "expected": "CAT-P02-2026.09.1"
+ },
+ {
+  "question": "מה שער הדולר היום?",
+  "expected": null
+ },
+ {
+  "question": "האם אתם מציעים משכנתה לדירה?",
+  "expected": null
+ },
+ {
+  "question": "מה שעות הפתיחה של הסניף בחיפה?",
+  "expected": null
+ },
+ {
+  "question": "איך משחזרים סיסמה לאתר?",
+  "expected": null
+ },
+ {
+  "question": "מה מזג האוויר מחר?",
+  "expected": null
+ }
+]

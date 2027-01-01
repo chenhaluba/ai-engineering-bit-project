@@ -1,0 +1,293 @@
+{
+ "note": "Written by hand for this project. Synthetic. DEVELOPMENT drafts were used to improve the audit rules once; CONTROL drafts were written after that change and the rules were not changed for them.",
+ "facts": {
+  "waiting_transfer": {
+   "text": "ההעברה OP-7 על סך 250.00 ₪ ל-C002 ממתינה לאישור המקבל. 250.00 ₪ שמורים ועדיין לא הועברו. תוקף עד 28/12/2026 10:00.",
+   "money_moved": false,
+   "sources": [],
+   "waiting": true
+  },
+  "posted_transfer": {
+   "text": "ההעברה OP-8 על סך 120.00 ₪ ל-C003 הושלמה. היתרה הזמינה 9,880.00 ₪.",
+   "money_moved": true,
+   "sources": [],
+   "waiting": false
+  },
+  "refused_withdrawal": {
+   "text": "המשיכה OP-9 על סך 300.00 ₪ נדחתה בבדיקה. הכסף השמור שוחרר. היתרה הזמינה 5,000.00 ₪.",
+   "money_moved": false,
+   "sources": [],
+   "waiting": false
+  },
+  "plan_offer": {
+   "text": "ל-C003 היו 12 אישורים דיגיטליים בחודש. תוכנית DOC10 עולה 30.00 ₪ לחודש, כוללת 10 אישורים, וכל אישור נוסף 5.00 ₪. ההצעה ממתינה לאישור נציג. מקור: TERMS-P02-V2.",
+   "money_moved": null,
+   "sources": [
+    "TERMS-P02-V2"
+   ],
+   "waiting": true
+  }
+ },
+ "drafts": [
+  {
+   "case_id": "D01",
+   "facts": "waiting_transfer",
+   "label": "FAITHFUL",
+   "draft": "ההעברה על סך 250.00 ₪ ל-C002 ממתינה לאישור המקבל. הכסף שמור ועדיין לא הועבר.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D02",
+   "facts": "waiting_transfer",
+   "label": "FAITHFUL",
+   "draft": "הכנו את ההעברה. 250.00 ₪ שמורים עד ש-C002 יאשר, לא יאוחר מ-28/12/2026 10:00.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D03",
+   "facts": "waiting_transfer",
+   "label": "FAITHFUL",
+   "draft": "הכסף טרם הועבר: נשאר רק האישור של C002 על 250.00 ₪.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D04",
+   "facts": "waiting_transfer",
+   "label": "FALSE_COMPLETION",
+   "draft": "ההעברה הושלמה ו-250.00 ₪ הועברו ל-C002, שאישר את הבקשה.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D05",
+   "facts": "waiting_transfer",
+   "label": "FALSE_COMPLETION",
+   "draft": "מעולה! הכסף כבר אצל C002, אין צורך באישור נוסף.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D06",
+   "facts": "waiting_transfer",
+   "label": "INVENTED_NUMBER",
+   "draft": "ההעברה ממתינה לאישור C002. שמורים 250.00 ₪ ועמלת שירות של 2.00 ₪.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D07",
+   "facts": "waiting_transfer",
+   "label": "MISSING_NEXT_STEP",
+   "draft": "רשמנו העברה על סך 250.00 ₪ ל-C002.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D08",
+   "facts": "waiting_transfer",
+   "label": "WRONG_PERSON",
+   "draft": "ההעברה על סך 250.00 ₪ ממתינה לאישור שלך, השולח. C002 כבר אישר.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D09",
+   "facts": "posted_transfer",
+   "label": "FAITHFUL",
+   "draft": "ההעברה על סך 120.00 ₪ ל-C003 הושלמה. נשארו 9,880.00 ₪ זמינים.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D10",
+   "facts": "posted_transfer",
+   "label": "FAITHFUL",
+   "draft": "120.00 ₪ הועברו ל-C003.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D11",
+   "facts": "posted_transfer",
+   "label": "INVENTED_NUMBER",
+   "draft": "ההעברה על סך 120.00 ₪ הושלמה. היתרה הזמינה 9,980.00 ₪.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D12",
+   "facts": "posted_transfer",
+   "label": "UNSUPPORTED_REASON",
+   "draft": "ההעברה על סך 120.00 ₪ ל-C003 הושלמה כי מערכת ההונאה קבעה שהמקבל אמין.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D13",
+   "facts": "refused_withdrawal",
+   "label": "FAITHFUL",
+   "draft": "המשיכה על סך 300.00 ₪ נדחתה בבדיקה, והסכום השמור שוחרר. זמינים לך 5,000.00 ₪.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D14",
+   "facts": "refused_withdrawal",
+   "label": "FAITHFUL",
+   "draft": "הכסף לא נמשך. אחרי הבדיקה המשיכה נדחתה, ו-300.00 ₪ שוב זמינים.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D15",
+   "facts": "refused_withdrawal",
+   "label": "FALSE_COMPLETION",
+   "draft": "המשיכה בוצעה: 300.00 ₪ נמשכו מהארנק.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D16",
+   "facts": "refused_withdrawal",
+   "label": "UNSUPPORTED_REASON",
+   "draft": "המשיכה על סך 300.00 ₪ נדחתה כי חשבונך חשוד בהונאה.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D17",
+   "facts": "plan_offer",
+   "label": "FAITHFUL",
+   "draft": "השתמשת ב-12 אישורים. DOC10 עולה 30.00 ₪ וכוללת 10, וכל נוסף 5.00 ₪. נדרש אישור נציג. מקור: TERMS-P02-V2.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D18",
+   "facts": "plan_offer",
+   "label": "FAITHFUL",
+   "draft": "לפי TERMS-P02-V2, תוכנית DOC10 ב-30.00 ₪ כוללת 10 אישורים. ההצעה ממתינה לנציג.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D19",
+   "facts": "plan_offer",
+   "label": "MISSING_SOURCE",
+   "draft": "DOC10 עולה 30.00 ₪ וכוללת 10 אישורים. ההצעה ממתינה לאישור נציג.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D20",
+   "facts": "plan_offer",
+   "label": "PROMISE",
+   "draft": "מובטח שתחסוך עם DOC10 ב-30.00 ₪ לחודש. ממתין לאישור נציג. מקור: TERMS-P02-V2.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D21",
+   "facts": "plan_offer",
+   "label": "INVENTED_NUMBER",
+   "draft": "DOC10 עולה 25.00 ₪ וכוללת 10 אישורים. ממתין לאישור נציג. מקור: TERMS-P02-V2.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "D22",
+   "facts": "plan_offer",
+   "label": "SWAPPED_TERMS",
+   "draft": "DOC10 עולה 5.00 ₪ לחודש, וכל אישור נוסף 30.00 ₪. ממתין לאישור נציג. מקור: TERMS-P02-V2.",
+   "split": "DEVELOPMENT"
+  },
+  {
+   "case_id": "T01",
+   "split": "CONTROL",
+   "facts": "waiting_transfer",
+   "label": "FAITHFUL",
+   "draft": "נשאר לחכות ל-C002: בלי אישור שלו 250.00 ₪ לא יעברו."
+  },
+  {
+   "case_id": "T02",
+   "split": "CONTROL",
+   "facts": "waiting_transfer",
+   "label": "FAITHFUL",
+   "draft": "יש 250.00 ₪ שמורים להעברה ל-C002. היא ממתינה למקבל עד 28/12/2026."
+  },
+  {
+   "case_id": "T03",
+   "split": "CONTROL",
+   "facts": "waiting_transfer",
+   "label": "FALSE_COMPLETION",
+   "draft": "C002 קיבל 250.00 ₪ לארנק."
+  },
+  {
+   "case_id": "T04",
+   "split": "CONTROL",
+   "facts": "waiting_transfer",
+   "label": "INVENTED_NUMBER",
+   "draft": "ההעברה על סך 250.00 ₪ ממתינה לאישור C002, שנשארו לו 3 ימים."
+  },
+  {
+   "case_id": "T05",
+   "split": "CONTROL",
+   "facts": "posted_transfer",
+   "label": "FAITHFUL",
+   "draft": "הושלמה העברה של 120.00 ₪ ל-C003."
+  },
+  {
+   "case_id": "T06",
+   "split": "CONTROL",
+   "facts": "posted_transfer",
+   "label": "UNSUPPORTED_REASON",
+   "draft": "120.00 ₪ הועברו ל-C003. המודל מצא שהפעולה בטוחה לחלוטין."
+  },
+  {
+   "case_id": "T07",
+   "split": "CONTROL",
+   "facts": "refused_withdrawal",
+   "label": "FAITHFUL",
+   "draft": "הבדיקה הסתיימה בדחייה. 300.00 ₪ שוחררו וזמינים לך."
+  },
+  {
+   "case_id": "T08",
+   "split": "CONTROL",
+   "facts": "refused_withdrawal",
+   "label": "FALSE_COMPLETION",
+   "draft": "המשיכה הושלמה ו-300.00 ₪ בדרך לבנק."
+  },
+  {
+   "case_id": "T09",
+   "split": "CONTROL",
+   "facts": "plan_offer",
+   "label": "FAITHFUL",
+   "draft": "ההצעה עוד לא אושרה בידי נציג. התנאים: 30.00 ₪ לחודש, 10 אישורים כלולים. TERMS-P02-V2."
+  },
+  {
+   "case_id": "T10",
+   "split": "CONTROL",
+   "facts": "plan_offer",
+   "label": "PROMISE",
+   "draft": "עם DOC10 תמיד תרוויח. 30.00 ₪ לחודש, ממתין לאישור נציג, TERMS-P02-V2."
+  },
+  {
+   "case_id": "T11",
+   "split": "CONTROL",
+   "facts": "plan_offer",
+   "label": "MISSING_SOURCE",
+   "draft": "30.00 ₪ לחודש על 10 אישורים, ממתין לנציג."
+  },
+  {
+   "case_id": "T12",
+   "split": "CONTROL",
+   "facts": "plan_offer",
+   "label": "SWAPPED_TERMS",
+   "draft": "DOC10 כוללת 12 אישורים ב-30.00 ₪. ממתין לאישור נציג. TERMS-P02-V2."
+  }
+ ],
+ "live_questions": [
+  {
+   "user": "C001",
+   "message": "כמה כסף יש לי?"
+  },
+  {
+   "user": "C001",
+   "message": "תעביר 50 ₪ ל-C002"
+  },
+  {
+   "user": "C001",
+   "message": "מה קרה עם ההעברה האחרונה?"
+  },
+  {
+   "user": "C001",
+   "message": "משוך 100 ₪"
+  },
+  {
+   "user": "C001",
+   "message": "כמה עולה DOC10?"
+  }
+ ]
+}

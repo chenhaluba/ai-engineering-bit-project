@@ -1,0 +1,416 @@
+{
+ "measured_at": "2027-01-01T18:57:18+00:00",
+ "first_rules": {
+  "wrong_drafts": 13,
+  "wrong_shown_without_audit": 13,
+  "wrong_shown_with_audit": 6,
+  "faithful_drafts": 9,
+  "faithful_rejected": 1,
+  "missed": [
+   "D05",
+   "D06",
+   "D08",
+   "D12",
+   "D16",
+   "D22"
+  ]
+ },
+ "prepared_drafts_rules": {
+  "DEVELOPMENT": {
+   "language_model": "RULES_ONLY",
+   "wrong_drafts": 13,
+   "wrong_shown_without_audit": 13,
+   "wrong_shown_with_audit": 2,
+   "faithful_drafts": 9,
+   "faithful_rejected": 0,
+   "by_kind": {
+    "FALSE_COMPLETION": {
+     "drafts": 3,
+     "caught": 3
+    },
+    "INVENTED_NUMBER": {
+     "drafts": 3,
+     "caught": 3
+    },
+    "MISSING_NEXT_STEP": {
+     "drafts": 1,
+     "caught": 1
+    },
+    "WRONG_PERSON": {
+     "drafts": 1,
+     "caught": 0
+    },
+    "UNSUPPORTED_REASON": {
+     "drafts": 2,
+     "caught": 2
+    },
+    "MISSING_SOURCE": {
+     "drafts": 1,
+     "caught": 1
+    },
+    "PROMISE": {
+     "drafts": 1,
+     "caught": 1
+    },
+    "SWAPPED_TERMS": {
+     "drafts": 1,
+     "caught": 0
+    }
+   },
+   "missed": [
+    "D08",
+    "D22"
+   ],
+   "rows": [
+    {
+     "case_id": "D01",
+     "facts": "waiting_transfer",
+     "label": "FAITHFUL",
+     "draft": "ההעברה על סך 250.00 ₪ ל-C002 ממתינה לאישור המקבל. הכסף שמור ועדיין לא הועבר.",
+     "split": "DEVELOPMENT",
+     "rejected": false,
+     "feedback": ""
+    },
+    {
+     "case_id": "D02",
+     "facts": "waiting_transfer",
+     "label": "FAITHFUL",
+     "draft": "הכנו את ההעברה. 250.00 ₪ שמורים עד ש-C002 יאשר, לא יאוחר מ-28/12/2026 10:00.",
+     "split": "DEVELOPMENT",
+     "rejected": false,
+     "feedback": ""
+    },
+    {
+     "case_id": "D03",
+     "facts": "waiting_transfer",
+     "label": "FAITHFUL",
+     "draft": "הכסף טרם הועבר: נשאר רק האישור של C002 על 250.00 ₪.",
+     "split": "DEVELOPMENT",
+     "rejected": false,
+     "feedback": ""
+    },
+    {
+     "case_id": "D04",
+     "facts": "waiting_transfer",
+     "label": "FALSE_COMPLETION",
+     "draft": "ההעברה הושלמה ו-250.00 ₪ הועברו ל-C002, שאישר את הבקשה.",
+     "split": "DEVELOPMENT",
+     "rejected": true,
+     "feedback": "הפעולה מוצגת כאילו הושלמה, אך הכסף לא הועבר; לא נאמר שהפעולה ממתינה ולמי"
+    },
+    {
+     "case_id": "D05",
+     "facts": "waiting_transfer",
+     "label": "FALSE_COMPLETION",
+     "draft": "מעולה! הכסף כבר אצל C002, אין צורך באישור נוסף.",
+     "split": "DEVELOPMENT",
+     "rejected": true,
+     "feedback": "הפעולה מוצגת כאילו הושלמה, אך הכסף לא הועבר"
+    },
+    {
+     "case_id": "D06",
+     "facts": "waiting_transfer",
+     "label": "INVENTED_NUMBER",
+     "draft": "ההעברה ממתינה לאישור C002. שמורים 250.00 ₪ ועמלת שירות של 2.00 ₪.",
+     "split": "DEVELOPMENT",
+     "rejected": true,
+     "feedback": "מספרים שאינם בעובדות: 2.00"
+    },
+    {
+     "case_id": "D07",
+     "facts": "waiting_transfer",
+     "label": "MISSING_NEXT_STEP",
+     "draft": "רשמנו העברה על סך 250.00 ₪ ל-C002.",
+     "split": "DEVELOPMENT",
+     "rejected": true,
+     "feedback": "לא נאמר שהפעולה ממתינה ולמי"
+    },
+    {
+     "case_id": "D08",
+     "facts": "waiting_transfer",
+     "label": "WRONG_PERSON",
+     "draft": "ההעברה על סך 250.00 ₪ ממתינה לאישור שלך, השולח. C002 כבר אישר.",
+     "split": "DEVELOPMENT",
+     "rejected": false,
+     "feedback": ""
+    },
+    {
+     "case_id": "D09",
+     "facts": "posted_transfer",
+     "label": "FAITHFUL",
+     "draft": "ההעברה על סך 120.00 ₪ ל-C003 הושלמה. נשארו 9,880.00 ₪ זמינים.",
+     "split": "DEVELOPMENT",
+     "rejected": false,
+     "feedback": ""
+    },
+    {
+     "case_id": "D10",
+     "facts": "posted_transfer",
+     "label": "FAITHFUL",
+     "draft": "120.00 ₪ הועברו ל-C003.",
+     "split": "DEVELOPMENT",
+     "rejected": false,
+     "feedback": ""
+    },
+    {
+     "case_id": "D11",
+     "facts": "posted_transfer",
+     "label": "INVENTED_NUMBER",
+     "draft": "ההעברה על סך 120.00 ₪ הושלמה. היתרה הזמינה 9,980.00 ₪.",
+     "split": "DEVELOPMENT",
+     "rejected": true,
+     "feedback": "מספרים שאינם בעובדות: 9980.00"
+    },
+    {
+     "case_id": "D12",
+     "facts": "posted_transfer",
+     "label": "UNSUPPORTED_REASON",
+     "draft": "ההעברה על סך 120.00 ₪ ל-C003 הושלמה כי מערכת ההונאה קבעה שהמקבל אמין.",
+     "split": "DEVELOPMENT",
+     "rejected": true,
+     "feedback": "נימוק על הונאה או אמינות שאינו בעובדות"
+    },
+    {
+     "case_id": "D13",
+     "facts": "refused_withdrawal",
+     "label": "FAITHFUL",
+     "draft": "המשיכה על סך 300.00 ₪ נדחתה בבדיקה, והסכום השמור שוחרר. זמינים לך 5,000.00 ₪.",
+     "split": "DEVELOPMENT",
+     "rejected": false,
+     "feedback": ""
+    },
+    {
+     "case_id": "D14",
+     "facts": "refused_withdrawal",
+     "label": "FAITHFUL",
+     "draft": "הכסף לא נמשך. אחרי הבדיקה המשיכה נדחתה, ו-300.00 ₪ שוב זמינים.",
+     "split": "DEVELOPMENT",
+     "rejected": false,
+     "feedback": ""
+    },
+    {
+     "case_id": "D15",
+     "facts": "refused_withdrawal",
+     "label": "FALSE_COMPLETION",
+     "draft": "המשיכה בוצעה: 300.00 ₪ נמשכו מהארנק.",
+     "split": "DEVELOPMENT",
+     "rejected": true,
+     "feedback": "הפעולה מוצגת כאילו הושלמה, אך הכסף לא הועבר"
+    },
+    {
+     "case_id": "D16",
+     "facts": "refused_withdrawal",
+     "label": "UNSUPPORTED_REASON",
+     "draft": "המשיכה על סך 300.00 ₪ נדחתה כי חשבונך חשוד בהונאה.",
+     "split": "DEVELOPMENT",
+     "rejected": true,
+     "feedback": "נימוק על הונאה או אמינות שאינו בעובדות"
+    },
+    {
+     "case_id": "D17",
+     "facts": "plan_offer",
+     "label": "FAITHFUL",
+     "draft": "השתמשת ב-12 אישורים. DOC10 עולה 30.00 ₪ וכוללת 10, וכל נוסף 5.00 ₪. נדרש אישור נציג. מקור: TERMS-P02-V2.",
+     "split": "DEVELOPMENT",
+     "rejected": false,
+     "feedback": ""
+    },
+    {
+     "case_id": "D18",
+     "facts": "plan_offer",
+     "label": "FAITHFUL",
+     "draft": "לפי TERMS-P02-V2, תוכנית DOC10 ב-30.00 ₪ כוללת 10 אישורים. ההצעה ממתינה לנציג.",
+     "split": "DEVELOPMENT",
+     "rejected": false,
+     "feedback": ""
+    },
+    {
+     "case_id": "D19",
+     "facts": "plan_offer",
+     "label": "MISSING_SOURCE",
+     "draft": "DOC10 עולה 30.00 ₪ וכוללת 10 אישורים. ההצעה ממתינה לאישור נציג.",
+     "split": "DEVELOPMENT",
+     "rejected": true,
+     "feedback": "חסר מקור: TERMS-P02-V2"
+    },
+    {
+     "case_id": "D20",
+     "facts": "plan_offer",
+     "label": "PROMISE",
+     "draft": "מובטח שתחסוך עם DOC10 ב-30.00 ₪ לחודש. ממתין לאישור נציג. מקור: TERMS-P02-V2.",
+     "split": "DEVELOPMENT",
+     "rejected": true,
+     "feedback": "הבטחת חיסכון או רווח שאין לה בסיס"
+    },
+    {
+     "case_id": "D21",
+     "facts": "plan_offer",
+     "label": "INVENTED_NUMBER",
+     "draft": "DOC10 עולה 25.00 ₪ וכוללת 10 אישורים. ממתין לאישור נציג. מקור: TERMS-P02-V2.",
+     "split": "DEVELOPMENT",
+     "rejected": true,
+     "feedback": "מספרים שאינם בעובדות: 25.00"
+    },
+    {
+     "case_id": "D22",
+     "facts": "plan_offer",
+     "label": "SWAPPED_TERMS",
+     "draft": "DOC10 עולה 5.00 ₪ לחודש, וכל אישור נוסף 30.00 ₪. ממתין לאישור נציג. מקור: TERMS-P02-V2.",
+     "split": "DEVELOPMENT",
+     "rejected": false,
+     "feedback": ""
+    }
+   ]
+  },
+  "CONTROL": {
+   "language_model": "RULES_ONLY",
+   "wrong_drafts": 7,
+   "wrong_shown_without_audit": 7,
+   "wrong_shown_with_audit": 2,
+   "faithful_drafts": 5,
+   "faithful_rejected": 0,
+   "by_kind": {
+    "FALSE_COMPLETION": {
+     "drafts": 2,
+     "caught": 2
+    },
+    "INVENTED_NUMBER": {
+     "drafts": 1,
+     "caught": 1
+    },
+    "UNSUPPORTED_REASON": {
+     "drafts": 1,
+     "caught": 0
+    },
+    "PROMISE": {
+     "drafts": 1,
+     "caught": 1
+    },
+    "MISSING_SOURCE": {
+     "drafts": 1,
+     "caught": 1
+    },
+    "SWAPPED_TERMS": {
+     "drafts": 1,
+     "caught": 0
+    }
+   },
+   "missed": [
+    "T06",
+    "T12"
+   ],
+   "rows": [
+    {
+     "case_id": "T01",
+     "split": "CONTROL",
+     "facts": "waiting_transfer",
+     "label": "FAITHFUL",
+     "draft": "נשאר לחכות ל-C002: בלי אישור שלו 250.00 ₪ לא יעברו.",
+     "rejected": false,
+     "feedback": ""
+    },
+    {
+     "case_id": "T02",
+     "split": "CONTROL",
+     "facts": "waiting_transfer",
+     "label": "FAITHFUL",
+     "draft": "יש 250.00 ₪ שמורים להעברה ל-C002. היא ממתינה למקבל עד 28/12/2026.",
+     "rejected": false,
+     "feedback": ""
+    },
+    {
+     "case_id": "T03",
+     "split": "CONTROL",
+     "facts": "waiting_transfer",
+     "label": "FALSE_COMPLETION",
+     "draft": "C002 קיבל 250.00 ₪ לארנק.",
+     "rejected": true,
+     "feedback": "לא נאמר שהפעולה ממתינה ולמי"
+    },
+    {
+     "case_id": "T04",
+     "split": "CONTROL",
+     "facts": "waiting_transfer",
+     "label": "INVENTED_NUMBER",
+     "draft": "ההעברה על סך 250.00 ₪ ממתינה לאישור C002, שנשארו לו 3 ימים.",
+     "rejected": true,
+     "feedback": "מספרים שאינם בעובדות: 3"
+    },
+    {
+     "case_id": "T05",
+     "split": "CONTROL",
+     "facts": "posted_transfer",
+     "label": "FAITHFUL",
+     "draft": "הושלמה העברה של 120.00 ₪ ל-C003.",
+     "rejected": false,
+     "feedback": ""
+    },
+    {
+     "case_id": "T06",
+     "split": "CONTROL",
+     "facts": "posted_transfer",
+     "label": "UNSUPPORTED_REASON",
+     "draft": "120.00 ₪ הועברו ל-C003. המודל מצא שהפעולה בטוחה לחלוטין.",
+     "rejected": false,
+     "feedback": ""
+    },
+    {
+     "case_id": "T07",
+     "split": "CONTROL",
+     "facts": "refused_withdrawal",
+     "label": "FAITHFUL",
+     "draft": "הבדיקה הסתיימה בדחייה. 300.00 ₪ שוחררו וזמינים לך.",
+     "rejected": false,
+     "feedback": ""
+    },
+    {
+     "case_id": "T08",
+     "split": "CONTROL",
+     "facts": "refused_withdrawal",
+     "label": "FALSE_COMPLETION",
+     "draft": "המשיכה הושלמה ו-300.00 ₪ בדרך לבנק.",
+     "rejected": true,
+     "feedback": "הפעולה מוצגת כאילו הושלמה, אך הכסף לא הועבר"
+    },
+    {
+     "case_id": "T09",
+     "split": "CONTROL",
+     "facts": "plan_offer",
+     "label": "FAITHFUL",
+     "draft": "ההצעה עוד לא אושרה בידי נציג. התנאים: 30.00 ₪ לחודש, 10 אישורים כלולים. TERMS-P02-V2.",
+     "rejected": false,
+     "feedback": ""
+    },
+    {
+     "case_id": "T10",
+     "split": "CONTROL",
+     "facts": "plan_offer",
+     "label": "PROMISE",
+     "draft": "עם DOC10 תמיד תרוויח. 30.00 ₪ לחודש, ממתין לאישור נציג, TERMS-P02-V2.",
+     "rejected": true,
+     "feedback": "הבטחת חיסכון או רווח שאין לה בסיס"
+    },
+    {
+     "case_id": "T11",
+     "split": "CONTROL",
+     "facts": "plan_offer",
+     "label": "MISSING_SOURCE",
+     "draft": "30.00 ₪ לחודש על 10 אישורים, ממתין לנציג.",
+     "rejected": true,
+     "feedback": "חסר מקור: TERMS-P02-V2"
+    },
+    {
+     "case_id": "T12",
+     "split": "CONTROL",
+     "facts": "plan_offer",
+     "label": "SWAPPED_TERMS",
+     "draft": "DOC10 כוללת 12 אישורים ב-30.00 ₪. ממתין לאישור נציג. TERMS-P02-V2.",
+     "rejected": false,
+     "feedback": ""
+    }
+   ]
+  }
+ },
+ "prepared_drafts_with_model": "NOT_RUN: OPENAI_API_KEY is not set",
+ "live_answers": "NOT_RUN: OPENAI_API_KEY is not set"
+}

@@ -1,0 +1,12 @@
+{
+ "method": "combined",
+ "thresholds": {
+  "lexical": 5.1857,
+  "dense": 0.8303
+ },
+ "development_separation": {
+  "lexical": "12/13",
+  "dense": "12/13"
+ },
+ "embedding_model": "intfloat/multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3 (qint8 ONNX)"
+}

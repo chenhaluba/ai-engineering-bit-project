@@ -1,0 +1,82 @@
+[PrefixDeclaration]
+:		http://example.org/bitpay/data/
+ex:		http://example.org/bitpay/ontology#
+xsd:		http://www.w3.org/2001/XMLSchema#
+
+[MappingDeclaration] @collection [[
+mappingId	customer
+target		:customer/{customer_id} a ex:Customer ; ex:recordId {customer_id}^^xsd:string ; ex:branch {branch_id}^^xsd:string ; ex:marketingConsent {marketing_consent}^^xsd:boolean ; ex:doNotContact {do_not_contact}^^xsd:boolean ; ex:followUpPermission {follow_up_permission}^^xsd:string ; ex:ownsWallet :wallet/{wallet_id} .
+source		SELECT customer_id, branch_id, marketing_consent, do_not_contact, follow_up_permission, wallet_id FROM kg.customer
+
+mappingId	wallet
+target		:wallet/{wallet_id} a ex:Wallet ; ex:recordId {wallet_id}^^xsd:string .
+source		SELECT wallet_id FROM kg.customer
+
+mappingId	representative
+target		:rep/{representative_id} a ex:Representative ; ex:recordId {representative_id}^^xsd:string ; ex:name {representative_name}^^xsd:string ; ex:branch {branch_id}^^xsd:string .
+source		SELECT representative_id, representative_name, branch_id FROM kg.representative WHERE NOT is_retention
+
+mappingId	retention-representative
+target		:rep/{representative_id} a ex:RetentionRepresentative ; ex:recordId {representative_id}^^xsd:string ; ex:name {representative_name}^^xsd:string ; ex:branch {branch_id}^^xsd:string .
+source		SELECT representative_id, representative_name, branch_id FROM kg.representative WHERE is_retention
+
+mappingId	transfer
+target		:transfer/{operation_id} a ex:Transfer ; ex:recordId {operation_id}^^xsd:string ; ex:sentBy :customer/{sender_id} ; ex:sentTo :customer/{recipient_id} ; ex:amountAgorot {amount_agorot}^^xsd:integer ; ex:status {status}^^xsd:string ; ex:happenedAt {created_at}^^xsd:dateTime ; ex:validUntil {expires_at}^^xsd:dateTime .
+source		SELECT operation_id, sender_id, recipient_id, amount_agorot, status, created_at, expires_at FROM kg.transfer
+
+mappingId	hold
+target		:hold/{hold_id} a ex:Hold ; ex:recordId {hold_id}^^xsd:string ; ex:holdFor :transfer/{operation_id} ; ex:holdOn :wallet/{wallet_id} ; ex:amountAgorot {held_amount_agorot}^^xsd:integer ; ex:status {status}^^xsd:string .
+source		SELECT hold_id, operation_id, wallet_id, held_amount_agorot, status FROM kg.hold
+
+mappingId	product
+target		:product/{product_id} a ex:Product ; ex:productId {product_id}^^xsd:string ; ex:name {product_name}^^xsd:string ; ex:offerable {offerable}^^xsd:boolean ; ex:validFrom {valid_start}^^xsd:dateTime ; ex:validUntil {valid_end}^^xsd:dateTime .
+source		SELECT product_id, product_name, offerable, valid_start, valid_end FROM kg.product
+
+mappingId	plan
+target		:plan/{plan_id} a ex:Plan ; ex:planId {plan_id}^^xsd:string ; ex:kind {pricing_mode}^^xsd:string ; ex:coversProduct :product/{covered_product_id} ; ex:monthlyFeeAgorot {monthly_fee_agorot}^^xsd:integer ; ex:includedQuantity {included_quantity}^^xsd:integer ; ex:validFrom {valid_start}^^xsd:dateTime ; ex:validUntil {valid_end}^^xsd:dateTime .
+source		SELECT plan_id, pricing_mode, covered_product_id, monthly_fee_agorot, included_quantity, valid_start, valid_end FROM kg.plan
+
+mappingId	subscription
+target		:customer/{customer_id} ex:subscribes :subscription/{assignment_id} . :subscription/{assignment_id} a ex:Subscription ; ex:recordId {assignment_id}^^xsd:string ; ex:forProduct :product/{product_id} ; ex:onPlan :plan/{plan_id} ; ex:validFrom {effective_from}^^xsd:dateTime ; ex:validUntil {effective_to}^^xsd:dateTime .
+source		SELECT assignment_id, customer_id, product_id, plan_id, effective_from, effective_to FROM kg.subscription
+
+mappingId	offer
+target		:offer/{offer_key} a ex:Offer ; ex:recordId {offer_id}^^xsd:string ; ex:version {offer_version}^^xsd:integer ; ex:offeredTo :customer/{customer_id} ; ex:productId {product_id}^^xsd:string ; ex:planId {proposed_plan_id}^^xsd:string ; ex:status {status}^^xsd:string ; ex:reason {decline_reason}^^xsd:string ; ex:happenedAt {created_at}^^xsd:dateTime .
+source		SELECT offer_key, offer_id, offer_version, customer_id, product_id, proposed_plan_id, status, decline_reason, created_at FROM kg.offer
+
+mappingId	representative-decision
+target		:decision/{approval_id} a ex:RepresentativeDecision ; ex:recordId {approval_id}^^xsd:string ; ex:decidesOn :offer/{offer_key} ; ex:decision {decision}^^xsd:string ; ex:reason {reason}^^xsd:string ; ex:name {actor_user_id}^^xsd:string ; ex:happenedAt {decided_at}^^xsd:dateTime .
+source		SELECT approval_id, offer_key, actor_user_id, decision, reason, decided_at FROM kg.decision WHERE approval_kind = 'REPRESENTATIVE'
+
+mappingId	customer-decision
+target		:decision/{approval_id} a ex:CustomerDecision ; ex:recordId {approval_id}^^xsd:string ; ex:decidesOn :offer/{offer_key} ; ex:decision {decision}^^xsd:string ; ex:reason {reason}^^xsd:string ; ex:name {actor_user_id}^^xsd:string ; ex:happenedAt {decided_at}^^xsd:dateTime .
+source		SELECT approval_id, offer_key, actor_user_id, decision, reason, decided_at FROM kg.decision WHERE approval_kind = 'CUSTOMER'
+
+mappingId	interaction
+target		:interaction/{interaction_id} a ex:Interaction ; ex:recordId {interaction_id}^^xsd:string ; ex:spokeWith :customer/{customer_id} ; ex:heldBy :rep/{representative_id} ; ex:purpose {purpose}^^xsd:string ; ex:outcome {outcome}^^xsd:string ; ex:summary {summary}^^xsd:string ; ex:happenedAt {occurred_at}^^xsd:dateTime .
+source		SELECT interaction_id, customer_id, representative_id, purpose, outcome, summary, occurred_at FROM kg.interaction
+
+mappingId	follow-up
+target		:task/{follow_up_id} a ex:FollowUpTask ; ex:recordId {follow_up_id}^^xsd:string ; ex:taskAbout :customer/{customer_id} ; ex:assignedTo :rep/{assigned_rep_id} ; ex:purpose {purpose}^^xsd:string ; ex:status {status}^^xsd:string ; ex:dueAt {due_at}^^xsd:dateTime .
+source		SELECT follow_up_id, customer_id, assigned_rep_id, purpose, status, due_at FROM kg.follow_up
+
+mappingId	deposit
+target		:deposit/{deposit_position_id} a ex:Deposit ; ex:recordId {deposit_position_id}^^xsd:string ; ex:depositOf :customer/{customer_id} ; ex:productId {deposit_product_id}^^xsd:string ; ex:amountAgorot {principal_agorot}^^xsd:integer ; ex:status {status}^^xsd:string ; ex:dueAt {matures_at}^^xsd:dateTime .
+source		SELECT deposit_position_id, customer_id, deposit_product_id, principal_agorot, status, matures_at FROM kg.deposit
+
+mappingId	liquidity
+target		:liquidity/{preference_key} a ex:LiquidityPreference ; ex:recordId {preference_key}^^xsd:string ; ex:preferenceOf :customer/{customer_id} ; ex:liquidFloorAgorot {minimum_liquid_balance_agorot}^^xsd:integer ; ex:allowsLock {allow_locked_deposit}^^xsd:boolean ; ex:maxLockDays {max_lock_days}^^xsd:integer ; ex:knownObligationAgorot {known_upcoming_obligation_agorot}^^xsd:integer .
+source		SELECT preference_key, customer_id, minimum_liquid_balance_agorot, allow_locked_deposit, max_lock_days, known_upcoming_obligation_agorot FROM kg.liquidity
+
+mappingId	blocking-case
+target		:blocker/{record_id} a ex:BlockingServiceCase ; ex:recordId {record_id}^^xsd:string ; ex:kind {kind}^^xsd:string ; ex:blocks :customer/{customer_id} .
+source		SELECT record_id, customer_id, kind FROM kg.marketing_blocker WHERE kind = 'OPEN_SERVICE_CASE'
+
+mappingId	missing-consent
+target		:blocker/{record_id} a ex:MissingConsent ; ex:recordId {record_id}^^xsd:string ; ex:kind {kind}^^xsd:string ; ex:blocks :customer/{customer_id} .
+source		SELECT record_id, customer_id, kind FROM kg.marketing_blocker WHERE kind = 'NO_MARKETING_CONSENT'
+
+mappingId	contact-refusal
+target		:blocker/{record_id} a ex:ContactRefusal ; ex:recordId {record_id}^^xsd:string ; ex:kind {kind}^^xsd:string ; ex:blocks :customer/{customer_id} .
+source		SELECT record_id, customer_id, kind FROM kg.marketing_blocker WHERE kind = 'DO_NOT_CONTACT'
+]]

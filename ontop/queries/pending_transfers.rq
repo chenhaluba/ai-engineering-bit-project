@@ -1,0 +1,10 @@
+PREFIX ex: <http://example.org/bitpay/ontology#>
+# Which transfers are waiting, for whom, and which hold belongs to each? Uses ex:involves, the parent of sentBy and sentTo.
+SELECT ?recordId ?status ?senderId ?recipientId ?amountAgorot ?validUntil ?holdId ?heldAgorot WHERE {
+  #VALUES#
+  ?customer a ex:Customer ; ex:recordId ?customerId .
+  ?transfer a ex:Transfer ; ex:involves ?customer ; ex:recordId ?recordId ; ex:status ?status ; ex:amountAgorot ?amountAgorot ; ex:validUntil ?validUntil ;
+            ex:sentBy/ex:recordId ?senderId ; ex:sentTo/ex:recordId ?recipientId .
+  ?hold ex:holdFor ?transfer ; ex:status "ACTIVE" ; ex:recordId ?holdId ; ex:amountAgorot ?heldAgorot .
+  FILTER(?status IN ("PENDING_RECIPIENT", "REVIEW_REQUIRED") && ?validUntil > ?at)
+} ORDER BY ?validUntil

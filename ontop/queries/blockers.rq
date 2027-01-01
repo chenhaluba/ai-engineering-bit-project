@@ -1,0 +1,7 @@
+PREFIX ex: <http://example.org/bitpay/ontology#>
+# What must be settled before any marketing approach? Every subclass of ex:MarketingBlocker. Affects offers.
+SELECT ?recordId ?kind WHERE {
+  #VALUES#
+  ?customer a ex:Customer ; ex:recordId ?customerId .
+  ?blocker a ex:MarketingBlocker ; ex:blocks ?customer ; ex:recordId ?recordId ; ex:kind ?kind .
+} ORDER BY ?kind

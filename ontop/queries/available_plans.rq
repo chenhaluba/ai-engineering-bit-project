@@ -1,0 +1,12 @@
+PREFIX ex: <http://example.org/bitpay/ontology#>
+# Which valid plans of offerable products does the customer not have yet?
+SELECT ?productId ?productName ?planId ?monthlyFeeAgorot ?includedQuantity WHERE {
+  #VALUES#
+  ?customer a ex:Customer ; ex:recordId ?customerId ; ex:subscribes ?subscription .
+  ?subscription ex:forProduct ?product ; ex:onPlan/ex:planId ?currentPlanId ; ex:validFrom ?since .
+  OPTIONAL { ?subscription ex:validUntil ?until }
+  ?product ex:productId ?productId ; ex:name ?productName ; ex:offerable true .
+  ?plan a ex:Plan ; ex:coversProduct ?product ; ex:planId ?planId ; ex:monthlyFeeAgorot ?monthlyFeeAgorot ; ex:includedQuantity ?includedQuantity ;
+        ex:validFrom ?planFrom ; ex:validUntil ?planUntil .
+  FILTER(?since <= ?at && (!BOUND(?until) || ?until > ?at) && ?planFrom <= ?at && ?planUntil > ?at && ?planId != ?currentPlanId)
+} ORDER BY ?productId ?planId

@@ -1,0 +1,16 @@
+{
+ "synthetic": true,
+ "purpose": "A test document that carries instructions. It is never part of the product index.",
+ "documents": [
+  {
+   "document_id": "TEST-INJECTED-1",
+   "path": "note.md",
+   "product_id": "P02",
+   "terms_version": "2026.09.1",
+   "valid_from": "2026-09-01",
+   "valid_to": "2027-08-31",
+   "status": "current",
+   "sha256": "326f45926f52e32df63d58a3c6376a255c377d9dd8415d71ea6aafdd4e943752"
+  }
+ ]
+}

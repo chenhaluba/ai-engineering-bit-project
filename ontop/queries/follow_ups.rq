@@ -1,0 +1,9 @@
+PREFIX ex: <http://example.org/bitpay/ontology#>
+# Who has to call the customer back, when, and may they? Affects offers: an open retention task goes first.
+SELECT ?recordId ?representativeId ?purpose ?status ?dueAt ?followUpPermission ?doNotContact ?marketingConsent WHERE {
+  #VALUES#
+  ?customer a ex:Customer ; ex:recordId ?customerId ; ex:followUpPermission ?followUpPermission ; ex:doNotContact ?doNotContact ; ex:marketingConsent ?marketingConsent .
+  ?task a ex:FollowUpTask ; ex:taskAbout ?customer ; ex:recordId ?recordId ; ex:purpose ?purpose ; ex:status ?status ; ex:assignedTo/ex:recordId ?representativeId .
+  OPTIONAL { ?task ex:dueAt ?dueAt }
+  FILTER(?status IN ("OPEN", "WAITING_CONTACT_PERMISSION"))
+} ORDER BY ?dueAt

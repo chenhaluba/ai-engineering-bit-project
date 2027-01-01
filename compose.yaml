@@ -1,0 +1,261 @@
+# Final project. Project name bitpay-final; every published port is on 127.0.0.1 only.
+# Adapted from my assignments 3 (lake, Doris, Cube, Superset) and 4 (Ontop). NOT RUN YET in this repository: see docs/verify-with-docker.md.
+# mem_limit total of the long-running services: about 13 GB.
+name: bitpay-final
+
+x-polaris-db: &polaris-db
+  POLARIS_PERSISTENCE_TYPE: relational-jdbc
+  POLARIS_PERSISTENCE_RELATIONAL_JDBC_DATABASE_TYPE: postgresql
+  QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://postgres:5432/polaris?currentSchema=polaris_schema
+  QUARKUS_DATASOURCE_USERNAME: polaris
+  QUARKUS_DATASOURCE_PASSWORD: ${POLARIS_DB_PASSWORD:?run `uv run bitpay init`}
+
+x-flink: &flink
+  image: bitpay-flink:1.20.3-iceberg1.9.2
+  build: { context: ./docker, dockerfile: flink.Dockerfile }
+  volumes:
+    - flink-state:/opt/flink/var
+  environment:
+    AWS_REGION: us-east-1
+    FLINK_PROPERTIES: |
+      jobmanager.rpc.address: jobmanager
+      rest.address: jobmanager
+      rest.bind-address: 0.0.0.0
+      jobmanager.memory.process.size: 896m
+      taskmanager.memory.process.size: 1600m
+      taskmanager.memory.managed.fraction: 0.1
+      taskmanager.numberOfTaskSlots: 3
+      parallelism.default: 1
+      state.backend.type: hashmap
+      state.checkpoint-storage: filesystem
+      state.checkpoints.dir: file:///opt/flink/var/checkpoints
+      state.savepoints.dir: file:///opt/flink/var/savepoints
+      restart-strategy.type: fixed-delay
+      restart-strategy.fixed-delay.attempts: 20
+      restart-strategy.fixed-delay.delay: 5s
+
+services:
+  postgres:
+    image: postgres:17.7@sha256:2006493727bd5277eece187319af1ef82b4cf82cf4fc1ed00da0775b646ac2a4
+    mem_limit: 512m
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POLARIS_DB_PASSWORD: ${POLARIS_DB_PASSWORD}
+      ONTOP_DB_PASSWORD: ${ONTOP_DB_PASSWORD}
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-48432}:5432'
+    volumes:
+      - operational-db:/var/lib/postgresql/data
+      - ./docker/pg-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  ontop:
+    image: ontop/ontop:5.5.0@sha256:d19a2055b02812c8ecc0a00cca1733c1669c4143dfeb728acbfdff92b45e94d7
+    mem_limit: 768m
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      ONTOP_ONTOLOGY_FILE: /opt/ontop/input/ontology.ttl
+      ONTOP_MAPPING_FILE: /opt/ontop/input/mapping.obda
+      ONTOP_PROPERTIES_FILE: /opt/ontop/input/ontop.properties
+      ONTOP_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      ONTOP_DB_USER: ontop_ro
+      ONTOP_DB_PASSWORD: ${ONTOP_DB_PASSWORD}
+      ONTOP_JAVA_ARGS: -Xmx384m
+    ports:
+      - '127.0.0.1:${ONTOP_PORT:-48084}:8080'
+    volumes:
+      - ./ontop/input:/opt/ontop/input:ro
+      - ./ontop/jdbc:/opt/ontop/jdbc:ro
+
+  minio:
+    image: bitpay-minio:RELEASE.2025-10-15T17-29-55Z
+    build: { context: ./docker, dockerfile: minio.Dockerfile }
+    mem_limit: 512m
+    command: [server, /data, --console-address, ':9001']
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports:
+      - '127.0.0.1:${MINIO_PORT:-48900}:9000'
+      - '127.0.0.1:${MINIO_CONSOLE_PORT:-48901}:9001'
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, 'http://localhost:9000/minio/health/ready']
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  polaris-bootstrap:
+    image: apache/polaris-admin-tool:1.9.1@sha256:813fddcd6e335e31e754d50fd47c3a3fb3e7fbbd20f015556a45990152c57e56
+    mem_limit: 512m
+    environment:
+      <<: *polaris-db
+      JAVA_OPTS_APPEND: -Xmx256m
+    depends_on:
+      postgres: { condition: service_healthy }
+    command: [bootstrap, '--realm=POLARIS', '--credential=POLARIS,root,${POLARIS_ROOT_SECRET}']
+
+  polaris:
+    image: apache/polaris:1.9.1@sha256:f2a9a03f4e6ef40045c629bbd0d83d404f638e5900759438f5f4b6711a93d61c
+    mem_limit: 896m
+    depends_on:
+      postgres: { condition: service_healthy }
+      minio: { condition: service_healthy }
+    environment:
+      <<: *polaris-db
+      POLARIS_REALM_CONTEXT_REALMS: POLARIS
+      POLARIS_REALM_CONTEXT_REQUIRE_HEADER: 'false'
+      QUARKUS_OTEL_SDK_DISABLED: 'true'
+      JAVA_OPTS_APPEND: -Xmx384m
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: bitpay-polaris
+      AWS_SECRET_ACCESS_KEY: ${S3_POLARIS_SECRET}
+    ports:
+      - '127.0.0.1:${POLARIS_PORT:-48181}:8181'
+      - '127.0.0.1:${POLARIS_HEALTH_PORT:-48182}:8182'
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, 'http://localhost:8182/q/health']
+      interval: 5s
+      timeout: 10s
+      retries: 40
+      start_period: 20s
+
+  kafka:
+    image: apache/kafka:3.9.1@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed
+    hostname: kafka
+    mem_limit: 896m
+    ports:
+      - '127.0.0.1:${KAFKA_PORT:-48092}:29092'
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,EXTERNAL://0.0.0.0:29092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://127.0.0.1:${KAFKA_PORT:-48092}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx384m
+      CLUSTER_ID: QmJpdHBheUZpbmFsMDAwMQ
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: [CMD, /opt/kafka/bin/kafka-broker-api-versions.sh, --bootstrap-server, 'localhost:9092']
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+
+  jobmanager:
+    <<: *flink
+    command: jobmanager
+    mem_limit: 1536m
+    ports:
+      - '127.0.0.1:${FLINK_PORT:-48081}:8081'
+
+  taskmanager:
+    <<: *flink
+    command: taskmanager
+    mem_limit: 1728m
+    depends_on: [jobmanager]
+
+  doris:
+    image: apache/doris:all-in-one-4.1.5@sha256:7c9c0348659d3229c667246926bb8cc72d0593cef9945126c5cf8fda92fcebab
+    mem_limit: 4096m
+    cpus: 3.0
+    environment:
+      DORIS_ROLE: all
+      FE_HEAP: 1024m
+      BE_HEAP: 512m
+      BE_CONFIG_EXTRA: |
+        mem_limit = 2G
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    ports:
+      - '127.0.0.1:${DORIS_HTTP_PORT:-48030}:8030'
+      - '127.0.0.1:${DORIS_MYSQL_PORT:-48031}:9030'
+    volumes:
+      - doris-fe-meta:/opt/apache-doris/fe/doris-meta
+      - doris-be-storage:/opt/apache-doris/be/storage
+
+  cube:
+    image: cubejs/cube:v1.8.39@sha256:86879980192b42d915ee85981137a77fb4757cee816e2159ab08d5f28be7b0f8
+    mem_limit: 768m
+    environment:
+      NODE_ENV: production
+      CUBEJS_DEV_MODE: 'false'
+      CUBEJS_DB_TYPE: mysql
+      CUBEJS_DB_HOST: doris
+      CUBEJS_DB_PORT: '9030'
+      CUBEJS_DB_NAME: information_schema
+      CUBEJS_DB_USER: cube_reader
+      CUBEJS_DB_PASS: ${DORIS_CUBE_PASSWORD}
+      CUBEJS_DB_MAX_POOL: '2'
+      CUBEJS_DB_MYSQL_USE_NAMED_TIMEZONES: 'false'
+      CUBEJS_CONCURRENCY: '2'
+      CUBEJS_CACHE_AND_QUEUE_DRIVER: memory
+      CUBEJS_REFRESH_WORKER: 'false'
+      CUBEJS_REFRESH_KEY_LOCAL_TIME: 'true'   # from assignment 3: without it SQL API answers lag one update behind
+      CUBEJS_TELEMETRY: 'false'
+      CUBEJS_PG_SQL_PORT: '15432'
+      CUBEJS_API_SECRET: ${CUBE_API_SECRET}
+      CUBEJS_SCHEMA_PATH: model
+      CUBE_SQL_ADMIN_PASSWORD: ${CUBE_SQL_ADMIN_PASSWORD}
+      CUBE_SQL_B001_PASSWORD: ${CUBE_SQL_B001_PASSWORD}
+      CUBE_SQL_B002_PASSWORD: ${CUBE_SQL_B002_PASSWORD}
+    ports:
+      - '127.0.0.1:${CUBE_PORT:-48400}:4000'
+      - '127.0.0.1:${CUBE_SQL_PORT:-48500}:15432'
+    volumes:
+      - ./cube/cube.js:/cube/conf/cube.js:ro
+      - ./cube/model:/cube/conf/model:ro
+    healthcheck:
+      test: [CMD, node, -e, "require('http').get('http://127.0.0.1:4000/readyz',r=>{r.resume();process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  superset:
+    image: bitpay-superset:6.1.0
+    build: { context: ./docker, dockerfile: superset.Dockerfile }
+    mem_limit: 1024m
+    environment:
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:-}
+      SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD:-}
+      SUPERSET_BRANCH_PASSWORD: ${SUPERSET_BRANCH_PASSWORD:-}
+      SERVER_WORKER_AMOUNT: '1'
+      SERVER_THREADS_AMOUNT: '8'
+    ports:
+      - '127.0.0.1:${SUPERSET_PORT:-48088}:8088'
+    volumes:
+      - superset-home:/app/superset_home
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/health', timeout=5)"]
+      interval: 10s
+      timeout: 8s
+      retries: 30
+      start_period: 90s
+
+volumes:
+  operational-db:
+  minio-data:
+  kafka-data:
+  flink-state:
+  doris-fe-meta:
+  doris-be-storage:
+  superset-home:

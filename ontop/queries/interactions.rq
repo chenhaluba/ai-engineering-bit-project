@@ -1,0 +1,10 @@
+PREFIX ex: <http://example.org/bitpay/ontology#>
+# Who spoke with the customer, for what purpose, and what was agreed?
+SELECT ?recordId ?representativeId ?representativeName ?purpose ?outcome ?summary ?occurredAt WHERE {
+  #VALUES#
+  ?customer a ex:Customer ; ex:recordId ?customerId .
+  ?contact a ex:Interaction ; ex:spokeWith ?customer ; ex:recordId ?recordId ; ex:purpose ?purpose ; ex:outcome ?outcome ; ex:summary ?summary ; ex:happenedAt ?occurredAt ;
+           ex:heldBy ?representative .
+  ?representative a ex:Representative ; ex:recordId ?representativeId ; ex:name ?representativeName .
+  FILTER(?occurredAt <= ?at)
+} ORDER BY ?occurredAt

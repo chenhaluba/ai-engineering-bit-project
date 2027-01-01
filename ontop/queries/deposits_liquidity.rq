@@ -1,0 +1,12 @@
+PREFIX ex: <http://example.org/bitpay/ontology#>
+# Which principal is locked, until when, and what did the customer say about liquidity?
+SELECT ?preferenceId ?allowsLock ?maxLockDays ?liquidFloorAgorot ?knownObligationAgorot ?depositId ?productId ?principalAgorot ?maturesAt WHERE {
+  #VALUES#
+  ?customer a ex:Customer ; ex:recordId ?customerId .
+  ?preference a ex:LiquidityPreference ; ex:preferenceOf ?customer ; ex:recordId ?preferenceId .
+  OPTIONAL { ?preference ex:allowsLock ?allowsLock }
+  OPTIONAL { ?preference ex:maxLockDays ?maxLockDays }
+  OPTIONAL { ?preference ex:liquidFloorAgorot ?liquidFloorAgorot }
+  OPTIONAL { ?preference ex:knownObligationAgorot ?knownObligationAgorot }
+  OPTIONAL { ?deposit a ex:Deposit ; ex:depositOf ?customer ; ex:status "OPEN" ; ex:recordId ?depositId ; ex:productId ?productId ; ex:amountAgorot ?principalAgorot ; ex:dueAt ?maturesAt }
+} ORDER BY ?maturesAt

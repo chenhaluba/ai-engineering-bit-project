@@ -1,0 +1,51 @@
+@prefix ex: <http://example.org/bitpay/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# OWL 2 QL. It names things and relations. Amounts, risk scores and schedules are computed elsewhere and only read here.
+<http://example.org/bitpay/ontology> a owl:Ontology .
+
+ex:Customer a owl:Class .            ex:Wallet a owl:Class .          ex:Transfer a owl:Class .
+ex:Hold a owl:Class .                ex:Product a owl:Class .         ex:Plan a owl:Class .
+ex:Subscription a owl:Class .        ex:Offer a owl:Class .           ex:HumanDecision a owl:Class .
+ex:Representative a owl:Class .      ex:Interaction a owl:Class .     ex:FollowUpTask a owl:Class .
+ex:Deposit a owl:Class .             ex:LiquidityPreference a owl:Class .  ex:MarketingBlocker a owl:Class .
+
+ex:RetentionRepresentative a owl:Class ; rdfs:subClassOf ex:Representative .
+ex:RepresentativeDecision a owl:Class ; rdfs:subClassOf ex:HumanDecision .
+ex:CustomerDecision a owl:Class ; rdfs:subClassOf ex:HumanDecision .
+ex:BlockingServiceCase a owl:Class ; rdfs:subClassOf ex:MarketingBlocker .
+ex:MissingConsent a owl:Class ; rdfs:subClassOf ex:MarketingBlocker .
+ex:ContactRefusal a owl:Class ; rdfs:subClassOf ex:MarketingBlocker .
+
+ex:involves a owl:ObjectProperty ; rdfs:domain ex:Transfer ; rdfs:range ex:Customer .
+ex:sentBy a owl:ObjectProperty ; rdfs:subPropertyOf ex:involves .
+ex:sentTo a owl:ObjectProperty ; rdfs:subPropertyOf ex:involves .
+ex:ownsWallet a owl:ObjectProperty ; rdfs:domain ex:Customer ; rdfs:range ex:Wallet .
+ex:holdFor a owl:ObjectProperty ; rdfs:domain ex:Hold ; rdfs:range ex:Transfer .
+ex:holdOn a owl:ObjectProperty ; rdfs:domain ex:Hold ; rdfs:range ex:Wallet .
+ex:subscribes a owl:ObjectProperty ; rdfs:domain ex:Customer ; rdfs:range ex:Subscription .
+ex:forProduct a owl:ObjectProperty ; rdfs:range ex:Product .
+ex:onPlan a owl:ObjectProperty ; rdfs:range ex:Plan .
+ex:coversProduct a owl:ObjectProperty ; rdfs:domain ex:Plan ; rdfs:range ex:Product .
+ex:offeredTo a owl:ObjectProperty ; rdfs:domain ex:Offer ; rdfs:range ex:Customer .
+ex:decidesOn a owl:ObjectProperty ; rdfs:domain ex:HumanDecision ; rdfs:range ex:Offer .
+ex:spokeWith a owl:ObjectProperty ; rdfs:domain ex:Interaction ; rdfs:range ex:Customer .
+ex:heldBy a owl:ObjectProperty ; rdfs:domain ex:Interaction ; rdfs:range ex:Representative .
+ex:taskAbout a owl:ObjectProperty ; rdfs:domain ex:FollowUpTask ; rdfs:range ex:Customer .
+ex:assignedTo a owl:ObjectProperty ; rdfs:domain ex:FollowUpTask ; rdfs:range ex:Representative .
+ex:depositOf a owl:ObjectProperty ; rdfs:domain ex:Deposit ; rdfs:range ex:Customer .
+ex:preferenceOf a owl:ObjectProperty ; rdfs:domain ex:LiquidityPreference ; rdfs:range ex:Customer .
+ex:blocks a owl:ObjectProperty ; rdfs:domain ex:MarketingBlocker ; rdfs:range ex:Customer .
+
+ex:recordId a owl:DatatypeProperty .      ex:name a owl:DatatypeProperty .          ex:status a owl:DatatypeProperty .
+ex:kind a owl:DatatypeProperty .          ex:purpose a owl:DatatypeProperty .       ex:outcome a owl:DatatypeProperty .
+ex:summary a owl:DatatypeProperty .       ex:reason a owl:DatatypeProperty .        ex:decision a owl:DatatypeProperty .
+ex:version a owl:DatatypeProperty .       ex:amountAgorot a owl:DatatypeProperty .  ex:includedQuantity a owl:DatatypeProperty .
+ex:monthlyFeeAgorot a owl:DatatypeProperty .  ex:offerable a owl:DatatypeProperty .  ex:happenedAt a owl:DatatypeProperty .
+ex:validFrom a owl:DatatypeProperty .     ex:validUntil a owl:DatatypeProperty .    ex:dueAt a owl:DatatypeProperty .
+ex:marketingConsent a owl:DatatypeProperty .  ex:doNotContact a owl:DatatypeProperty .  ex:followUpPermission a owl:DatatypeProperty .
+ex:allowsLock a owl:DatatypeProperty .    ex:maxLockDays a owl:DatatypeProperty .   ex:liquidFloorAgorot a owl:DatatypeProperty .
+ex:knownObligationAgorot a owl:DatatypeProperty .  ex:branch a owl:DatatypeProperty .  ex:planId a owl:DatatypeProperty .
+ex:productId a owl:DatatypeProperty .

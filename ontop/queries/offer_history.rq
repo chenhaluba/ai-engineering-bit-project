@@ -1,0 +1,11 @@
+PREFIX ex: <http://example.org/bitpay/ontology#>
+# Which offers did the customer get, what was decided on which version, and why? Affects offers: a declined offer needs a new reason.
+SELECT ?offerId ?offerVersion ?productId ?planId ?status ?declineReason ?offeredAt ?decidedBy ?decision ?decidedAt WHERE {
+  #VALUES#
+  ?customer a ex:Customer ; ex:recordId ?customerId .
+  ?offer a ex:Offer ; ex:offeredTo ?customer ; ex:recordId ?offerId ; ex:version ?offerVersion ; ex:productId ?productId ; ex:status ?status ; ex:happenedAt ?offeredAt .
+  OPTIONAL { ?offer ex:planId ?planId }
+  OPTIONAL { ?offer ex:reason ?declineReason }
+  OPTIONAL { ?made a ex:HumanDecision ; ex:decidesOn ?offer ; ex:name ?decidedBy ; ex:decision ?decision ; ex:happenedAt ?decidedAt }
+  FILTER(?offeredAt <= ?at)
+} ORDER BY ?offeredAt ?decidedAt

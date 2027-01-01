@@ -1,0 +1,9 @@
+PREFIX ex: <http://example.org/bitpay/ontology#>
+# Which products and plans does the customer have now? Affects offers: an existing plan is not offered again.
+SELECT ?assignmentId ?productId ?planId ?validFrom WHERE {
+  #VALUES#
+  ?customer a ex:Customer ; ex:recordId ?customerId ; ex:subscribes ?subscription .
+  ?subscription ex:recordId ?assignmentId ; ex:forProduct/ex:productId ?productId ; ex:onPlan/ex:planId ?planId ; ex:validFrom ?validFrom .
+  OPTIONAL { ?subscription ex:validUntil ?validUntil }
+  FILTER(?validFrom <= ?at && (!BOUND(?validUntil) || ?validUntil > ?at))
+} ORDER BY ?productId
