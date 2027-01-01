@@ -3,3 +3,5 @@
 *.sql text eol=lf
 *.py text eol=lf
 *.Dockerfile text eol=lf
+# Course data is checked by hash, so Git must never change its bytes.
+data/** -text
